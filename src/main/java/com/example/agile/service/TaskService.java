@@ -3,7 +3,9 @@ package com.example.agile.service;
 import com.example.agile.entity.*;
 import com.example.agile.repository.TaskRepository;
 import com.example.agile.repository.UserStoryRepository;
+import org.springframework.stereotype.Service;
 
+@Service
 public class TaskService {
 
     private UserStoryRepository userStoryRep;
