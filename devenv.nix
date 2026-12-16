@@ -16,7 +16,7 @@ in
     enable = true;
     package = pkgs.mariadb;
     settings.mysqld = {
-      port = 3306;
+      port = 3307;
       bind-address = "127.0.0.1";
     };
     initialDatabases = [ { name = "agile"; } ];
@@ -52,7 +52,7 @@ in
     '';
 
     db.exec = ''
-      mysql -h 127.0.0.1 -P 3306 -u agile -pagile agile "$@"
+      mysql -h 127.0.0.1 -P 3307 -u agile -pagile agile "$@"
     '';
   };
 
