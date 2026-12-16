@@ -1,0 +1,136 @@
+package com.example.agile.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+public class UserStory {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private String title;
+
+    private String description;
+    private String acceptanceCriteria;
+    private int storyPoints;
+    private int priority;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Status status = Status.TO_DO;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "product_backlog_id", nullable = false)
+    private ProductBacklog productBacklog;
+
+    @ManyToOne
+    @JoinColumn(name = "epic_id")
+    private Epic epic;
+
+    @ManyToOne
+    @JoinColumn(name = "sprint_backlog_id")
+    private SprintBacklog sprintBacklog;
+
+    @OneToMany(mappedBy = "userStory")
+    private List<Task> tasks = new ArrayList<>();
+
+    protected UserStory() {}
+
+    public UserStory(String title, ProductBacklog productBacklog) {
+        this.title = title;
+        this.productBacklog = productBacklog;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getAcceptanceCriteria() {
+        return acceptanceCriteria;
+    }
+
+    public void setAcceptanceCriteria(String acceptanceCriteria) {
+        this.acceptanceCriteria = acceptanceCriteria;
+    }
+
+    public int getStoryPoints() {
+        return storyPoints;
+    }
+
+    public void setStoryPoints(int storyPoints) {
+        this.storyPoints = storyPoints;
+    }
+
+    public int getPriority() {
+        return priority;
+    }
+
+    public void setPriority(int priority) {
+        this.priority = priority;
+    }
+
+    public Status getStatus() {
+        return status;
+    }
+
+    public void setStatus(Status status) {
+        this.status = status;
+    }
+
+    public ProductBacklog getProductBacklog() {
+        return productBacklog;
+    }
+
+    public void setProductBacklog(ProductBacklog productBacklog) {
+        this.productBacklog = productBacklog;
+    }
+
+    public Epic getEpic() {
+        return epic;
+    }
+
+    public void setEpic(Epic epic) {
+        this.epic = epic;
+    }
+
+    public SprintBacklog getSprintBacklog() {
+        return sprintBacklog;
+    }
+
+    public void setSprintBacklog(SprintBacklog sprintBacklog) {
+        this.sprintBacklog = sprintBacklog;
+    }
+
+    public List<Task> getTasks() {
+        return tasks;
+    }
+}
