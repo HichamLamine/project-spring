@@ -31,3 +31,12 @@ build/
 
 ### VS Code ###
 .vscode/
+
+
+.devenv*
+devenv.local.nix
+.direnv
+ 
+mvnw
+mvnw.cmd
+.mvn/
