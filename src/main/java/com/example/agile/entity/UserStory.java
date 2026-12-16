@@ -15,7 +15,7 @@ import java.util.List;
 
 @Entity
 public class UserStory {
-
+    //attributes
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -47,6 +47,7 @@ public class UserStory {
     @OneToMany(mappedBy = "userStory")
     private List<Task> tasks = new ArrayList<>();
 
+    //constructors
     protected UserStory() {}
 
     public UserStory(String title, ProductBacklog productBacklog) {
@@ -54,6 +55,7 @@ public class UserStory {
         this.productBacklog = productBacklog;
     }
 
+    //getters
     public Long getId() {
         return id;
     }
@@ -62,75 +64,76 @@ public class UserStory {
         return title;
     }
 
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
     public String getDescription() {
         return description;
     }
 
-    public void setDescription(String description) {
-        this.description = description;
+    public void setTitle(String title) {
+        this.title = title;
     }
 
     public String getAcceptanceCriteria() {
         return acceptanceCriteria;
     }
 
-    public void setAcceptanceCriteria(String acceptanceCriteria) {
-        this.acceptanceCriteria = acceptanceCriteria;
-    }
-
     public int getStoryPoints() {
         return storyPoints;
-    }
-
-    public void setStoryPoints(int storyPoints) {
-        this.storyPoints = storyPoints;
     }
 
     public int getPriority() {
         return priority;
     }
 
-    public void setPriority(int priority) {
-        this.priority = priority;
-    }
-
     public Status getStatus() {
         return status;
-    }
-
-    public void setStatus(Status status) {
-        this.status = status;
     }
 
     public ProductBacklog getProductBacklog() {
         return productBacklog;
     }
 
-    public void setProductBacklog(ProductBacklog productBacklog) {
-        this.productBacklog = productBacklog;
-    }
-
     public Epic getEpic() {
         return epic;
-    }
-
-    public void setEpic(Epic epic) {
-        this.epic = epic;
     }
 
     public SprintBacklog getSprintBacklog() {
         return sprintBacklog;
     }
 
-    public void setSprintBacklog(SprintBacklog sprintBacklog) {
-        this.sprintBacklog = sprintBacklog;
-    }
-
     public List<Task> getTasks() {
         return tasks;
+    }
+
+    //setters
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public void setAcceptanceCriteria(String acceptanceCriteria) {
+        this.acceptanceCriteria = acceptanceCriteria;
+    }
+
+    public void setStoryPoints(int storyPoints) {
+        this.storyPoints = storyPoints;
+    }
+
+    public void setPriority(int priority) {
+        this.priority = priority;
+    }
+
+    public void setStatus(Status status) {
+        this.status = status;
+    }
+
+    public void setProductBacklog(ProductBacklog productBacklog) {
+        this.productBacklog = productBacklog;
+    }
+
+    public void setEpic(Epic epic) {
+        this.epic = epic;
+    }
+
+    public void setSprintBacklog(SprintBacklog sprintBacklog) {
+        this.sprintBacklog = sprintBacklog;
     }
 }
