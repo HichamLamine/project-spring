@@ -38,4 +38,12 @@ public class ProductBacklog {
 
     @OneToMany(mappedBy = "productBacklog")
     private List<Epic> epics = new ArrayList<>();
+
+    public List<UserStory> getUserStories() {
+        return userStories;
+    }
+
+    public List<Epic> getEpics() {
+        return epics;
+    }
 }
