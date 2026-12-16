@@ -12,7 +12,7 @@ import jakarta.persistence.ManyToOne;
 
 @Entity
 public class Task {
-
+    //attributes
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -34,6 +34,7 @@ public class Task {
     @JoinColumn(name = "assignee_id")
     private User assignee;
 
+    //constructors
     protected Task() {}
 
     public Task(String title, UserStory userStory) {
@@ -41,6 +42,7 @@ public class Task {
         this.userStory = userStory;
     }
 
+    //getters
     public Long getId() {
         return id;
     }
@@ -49,36 +51,37 @@ public class Task {
         return title;
     }
 
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
     public String getDescription() {
         return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
     }
 
     public Status getStatus() {
         return status;
     }
 
-    public void setStatus(Status status) {
-        this.status = status;
-    }
-
     public UserStory getUserStory() {
         return userStory;
     }
 
-    public void setUserStory(UserStory userStory) {
-        this.userStory = userStory;
-    }
-
     public User getAssignee() {
         return assignee;
+    }
+
+    //setters
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public void setStatus(Status status) {
+        this.status = status;
+    }
+
+    public void setUserStory(UserStory userStory) {
+        this.userStory = userStory;
     }
 
     public void setAssignee(User assignee) {

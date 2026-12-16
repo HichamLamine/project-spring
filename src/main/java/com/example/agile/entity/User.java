@@ -12,7 +12,7 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "app_users")
 public class User {
-
+    //attributes
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -30,6 +30,7 @@ public class User {
     @Column(nullable = false)
     private Role role;
 
+    //constructors
     protected User() {}
 
     public User(String username, String email, String passwordHash, Role role) {
@@ -39,6 +40,7 @@ public class User {
         this.role = role;
     }
 
+    //getters
     public Long getId() {
         return id;
     }
@@ -47,28 +49,29 @@ public class User {
         return username;
     }
 
-    public void setUsername(String username) {
-        this.username = username;
-    }
-
     public String getEmail() {
         return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
     }
 
     public String getPasswordHash() {
         return passwordHash;
     }
 
-    public void setPasswordHash(String passwordHash) {
-        this.passwordHash = passwordHash;
-    }
-
     public Role getRole() {
         return role;
+    }
+
+    //setters
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
     }
 
     public void setRole(Role role) {

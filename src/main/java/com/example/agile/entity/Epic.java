@@ -11,6 +11,7 @@ import jakarta.persistence.ManyToOne;
 @Entity
 public class Epic {
 
+    //attributes
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -25,6 +26,16 @@ public class Epic {
     @JoinColumn(name = "product_backlog_id", nullable = false)
     private ProductBacklog productBacklog;
 
+    //constructors
+    protected Epic() {}
+
+    public Epic(String title, String description, ProductBacklog productBacklog) {
+        this.title = title;
+        this.description = description;
+        this.productBacklog = productBacklog;
+    }
+
+    //getters
     public Long getId() {
         return id;
     }
@@ -36,4 +47,14 @@ public class Epic {
     public String getDescription() {
         return description;
     }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public void setDescription() {
+        this.setDescription();
+    }
+
+
 }

@@ -12,7 +12,7 @@ import java.util.List;
 
 @Entity
 public class SprintBacklog {
-
+    //attributes
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -27,12 +27,14 @@ public class SprintBacklog {
     @OneToMany(mappedBy = "sprintBacklog")
     private List<UserStory> userStories = new ArrayList<>();
 
+    //constructors
     protected SprintBacklog() {}
 
     public SprintBacklog(String name) {
         this.name = name;
     }
 
+    //getters
     public Long getId() {
         return id;
     }
@@ -41,35 +43,46 @@ public class SprintBacklog {
         return name;
     }
 
-    public void setName(String name) {
-        this.name = name;
-    }
-
     public String getGoal() {
         return goal;
-    }
-
-    public void setGoal(String goal) {
-        this.goal = goal;
     }
 
     public LocalDate getStartDate() {
         return startDate;
     }
 
-    public void setStartDate(LocalDate startDate) {
-        this.startDate = startDate;
-    }
-
     public LocalDate getEndDate() {
         return endDate;
+    }
+
+    public List<UserStory> getUserStories() {
+        return userStories;
+    }
+
+    //setters
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setGoal(String goal) {
+        this.goal = goal;
+    }
+
+    public void setStartDate(LocalDate startDate) {
+        this.startDate = startDate;
     }
 
     public void setEndDate(LocalDate endDate) {
         this.endDate = endDate;
     }
 
-    public List<UserStory> getUserStories() {
-        return userStories;
+    public void addUserStory(UserStory story) {
+        userStories.add(story);
+        story.setSprintBacklog(this);
+    }
+
+    public void removeUserStory(UserStory story) {
+        userStories.remove(story);
+        story.setSprintBacklog(null);
     }
 }
