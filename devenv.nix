@@ -10,6 +10,25 @@ in
     maven.enable = true;
   };
 
+  packages = [ pkgs.mariadb ];
+
+  services.mysql = {
+    enable = true;
+    package = pkgs.mariadb;
+    settings.mysqld = {
+      port = 3306;
+      bind-address = "127.0.0.1";
+    };
+    initialDatabases = [ { name = "agile"; } ];
+    ensureUsers = [
+      {
+        name = "agile";
+        password = "agile";
+        ensurePermissions = { "agile.*" = "ALL PRIVILEGES"; };
+      }
+    ];
+  };
+
   env = {
     JDTLS_JVM_ARGS = "-javaagent:${lombokJar}";
     SPRING_OUTPUT_ANSI_ENABLED = "ALWAYS";
@@ -31,11 +50,15 @@ in
     deps.exec = ''
       cd "$DEVENV_ROOT" && mvn dependency:tree "$@"
     '';
+
+    db.exec = ''
+      mysql -h 127.0.0.1 -P 3306 -u agile -pagile agile "$@"
+    '';
   };
 
   enterShell = ''
     echo "java:  $(java -version 2>&1 | head -1)"
     echo "maven: $(mvn -v | head -1)"
-    echo "scripts: run | build | tests | deps"
+    echo "scripts: run | build | tests | deps | db"
   '';
 }
