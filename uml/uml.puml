@@ -1,0 +1,103 @@
+@startuml
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide empty methods
+left to right direction
+
+class Project {
+  -id : Long
+  -name : String
+  -description : String
+  -createdAt : Date
+}
+
+class ProjectMember {
+  -id : Long
+  -role : Role
+  -joinedAt : Date
+}
+
+class User {
+  -id : Long
+  -username : String
+  -email : String
+  -password : String
+}
+
+class ProductBacklog {
+  -id : Long
+  -name : String
+}
+
+class Epic {
+  -id : Long
+  -title : String
+  -description : String
+  -isDefault : boolean
+}
+
+class UserStory {
+  -id : Long
+  -title : String
+  -description : String
+  -acceptanceCriteria : String
+  -storyPoints : int
+  -priority : int
+  -status : Status
+}
+
+class SprintBacklog {
+  -id : Long
+  -name : String
+  -goal : String
+  -startDate : Date
+  -endDate : Date
+  -status : SprintStatus
+}
+
+class Task {
+  -id : Long
+  -title : String
+  -description : String
+  -status : Status
+}
+
+enum Role {
+  PRODUCT_OWNER
+  SCRUM_MASTER
+  DEVELOPER
+}
+
+enum Status {
+  TO_DO
+  IN_PROGRESS
+  BLOCKED
+  IN_TEST
+  TESTED
+  DONE
+}
+
+enum SprintStatus {
+  PLANNED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+Project "1" *-- "1" ProductBacklog : owns
+Project "1" *-- "*" SprintBacklog : has (history)
+Project "1" *-- "*" ProjectMember : has
+User "1" -- "*" ProjectMember : participates as
+ProjectMember --> Role
+
+ProductBacklog "1" *-- "*" Epic : contains
+Epic "1" o-- "*" UserStory : groups
+
+SprintBacklog "*" o-- "*" UserStory : selects
+
+UserStory "1" *-- "*" Task : composed of
+Task "*" --> "0..1" User : assigned to
+UserStory --> Status
+Task --> Status
+SprintBacklog --> SprintStatus
+@enduml
