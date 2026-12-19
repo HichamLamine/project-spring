@@ -1,13 +1,15 @@
 package com.example.agile.entity;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "app_users")
@@ -26,18 +28,16 @@ public class User {
     @Column(nullable = false)
     private String passwordHash;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private Role role;
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ProjectMember> memberships = new ArrayList<>();
 
     //constructors
     protected User() {}
 
-    public User(String username, String email, String passwordHash, Role role) {
+    public User(String username, String email, String passwordHash) {
         this.username = username;
         this.email = email;
         this.passwordHash = passwordHash;
-        this.role = role;
     }
 
     //getters
@@ -57,8 +57,8 @@ public class User {
         return passwordHash;
     }
 
-    public Role getRole() {
-        return role;
+    public List<ProjectMember> getMemberships() {
+        return memberships;
     }
 
     //setters
@@ -74,7 +74,14 @@ public class User {
         this.passwordHash = passwordHash;
     }
 
-    public void setRole(Role role) {
-        this.role = role;
+    //helpers
+    public void addMembership(ProjectMember membership) {
+        memberships.add(membership);
+        membership.setUser(this);
+    }
+
+    public void removeMembership(ProjectMember membership) {
+        memberships.remove(membership);
+        membership.setUser(null);
     }
 }
