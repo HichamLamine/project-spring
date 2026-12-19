@@ -88,7 +88,6 @@ Project "1" *-- "1" ProductBacklog : owns
 Project "1" *-- "*" SprintBacklog : has (history)
 Project "1" *-- "*" ProjectMember : has
 User "1" -- "*" ProjectMember : participates as
-ProjectMember --> Role
 
 ProductBacklog "1" *-- "*" Epic : contains
 Epic "1" o-- "*" UserStory : groups
@@ -96,7 +95,9 @@ Epic "1" o-- "*" UserStory : groups
 SprintBacklog "*" o-- "*" UserStory : selects
 
 UserStory "1" *-- "*" Task : composed of
-Task "*" --> "0..1" User : assigned to
+Task "*" --> "0..1" ProjectMember : assigned to
+
+ProjectMember --> Role
 UserStory --> Status
 Task --> Status
 SprintBacklog --> SprintStatus
