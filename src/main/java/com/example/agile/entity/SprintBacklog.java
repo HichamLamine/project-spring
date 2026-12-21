@@ -5,6 +5,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -23,6 +25,10 @@ public class SprintBacklog {
     private String goal;
     private LocalDate startDate;
     private LocalDate endDate;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "project_id", nullable = false)
+    private Project project;
 
     @OneToMany(mappedBy = "sprintBacklog")
     private List<UserStory> userStories = new ArrayList<>();
@@ -59,6 +65,10 @@ public class SprintBacklog {
         return userStories;
     }
 
+    public Project getProject() {
+        return project;
+    }
+
     //setters
     public void setName(String name) {
         this.name = name;
@@ -74,6 +84,10 @@ public class SprintBacklog {
 
     public void setEndDate(LocalDate endDate) {
         this.endDate = endDate;
+    }
+
+    public void setProject(Project project) {
+        this.project = project;
     }
 
     public void addUserStory(UserStory story) {
