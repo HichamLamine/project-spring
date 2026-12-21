@@ -15,11 +15,12 @@ public class TaskServiceTest {
 
     UserStoryRepository userStories = mock(UserStoryRepository.class);
     TaskRepository tasks = mock(TaskRepository.class);
+    ProjectMemberRepository projectMembers = mock(ProjectMemberRepository.class);
 
     @Test
     void createsTaskWhenStoryExists() {
         // we fake/clone the repos behaviour ;
-        TaskService service = new TaskService(userStories, tasks);
+        TaskService service = new TaskService(userStories, tasks, projectMembers);
         UserStory story = new UserStory(
             "Login ",
             new ProductBacklog("backlog #1")
@@ -36,7 +37,7 @@ public class TaskServiceTest {
 
     @Test
     void throwWhenStoryIsMissing() {
-        TaskService service = new TaskService(userStories, tasks);
+        TaskService service = new TaskService(userStories, tasks, projectMembers);
         when(userStories.findById(2L)).thenReturn(Optional.empty());
         assertThrows(IllegalArgumentException.class, () ->
             service.createTask(2L, "new button")

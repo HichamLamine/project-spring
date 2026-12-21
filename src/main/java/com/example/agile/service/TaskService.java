@@ -1,11 +1,16 @@
 package com.example.agile.service;
 
-import com.example.agile.entity.*;
+import com.example.agile.entity.ProjectMember;
+import com.example.agile.entity.Role;
+import com.example.agile.entity.Task;
+import com.example.agile.entity.UserStory;
+import com.example.agile.repository.ProjectMemberRepository;
 import com.example.agile.repository.TaskRepository;
 import com.example.agile.repository.UserStoryRepository;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -13,13 +18,16 @@ public class TaskService {
 
     private UserStoryRepository userStoryRep;
     private TaskRepository taskRep;
+    private final ProjectMemberRepository projectMemberRep;
 
     public TaskService(
         UserStoryRepository userStoryRep,
-        TaskRepository taskRep
+        TaskRepository taskRep,
+        ProjectMemberRepository projectMemberRep
     ) {
         this.userStoryRep = userStoryRep;
         this.taskRep = taskRep;
+        this.projectMemberRep = projectMemberRep;
     }
 
     public Task createTask(Long userStoryId, String title) {
@@ -74,6 +82,31 @@ public class TaskService {
     public Task updateTaskTitle(Long userStoryId, Long taskId, String title) {
         Task task = getTask(userStoryId, taskId);
         task.setTitle(title);
+        return taskRep.save(task);
+    }
+
+    @Transactional
+    public Task assignTask(Long userStoryId, Long taskId, Long userId) {
+        Task task = getTask(userStoryId, taskId);
+        Long backlogId = task.getUserStory().getProductBacklog().getId();
+
+        ProjectMember member = projectMemberRep
+            .findByProject_ProductBacklog_IdAndUser_Id(backlogId, userId)
+            .orElseThrow(() ->
+                new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "User is not a member of this project"
+                )
+            );
+
+        if (member.getRole() != Role.DEVELOPER) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Only developers can be assigned to a task"
+            );
+        }
+
+        task.setAssignee(member);
         return taskRep.save(task);
     }
 
