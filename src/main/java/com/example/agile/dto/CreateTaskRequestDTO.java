@@ -1,12 +1,10 @@
 package com.example.agile.dto;
 
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.NotBlank;
 
 public class CreateTaskRequestDTO {
 
-    @Size(min = 1)
-    @NotNull(message = "Title is required")
+    @NotBlank(message = "title is required")
     private String title;
 
     public String getTitle() {

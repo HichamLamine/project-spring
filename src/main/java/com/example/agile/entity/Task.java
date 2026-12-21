@@ -31,8 +31,8 @@ public class Task {
     private UserStory userStory;
 
     @ManyToOne
-    @JoinColumn(name = "assignee_id")
-    private User assignee;
+    @JoinColumn(name = "assignee_member_id")
+    private ProjectMember assignee;
 
     //constructors
     protected Task() {}
@@ -63,7 +63,7 @@ public class Task {
         return userStory;
     }
 
-    public User getAssignee() {
+    public ProjectMember getAssignee() {
         return assignee;
     }
 
@@ -84,7 +84,7 @@ public class Task {
         this.userStory = userStory;
     }
 
-    public void setAssignee(User assignee) {
+    public void setAssignee(ProjectMember assignee) {
         this.assignee = assignee;
     }
 }

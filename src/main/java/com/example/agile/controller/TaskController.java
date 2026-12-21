@@ -87,7 +87,7 @@ public class TaskController {
         return ResponseEntity.ok(response);
     }
 
-    @DeleteMapping("{storyId}/tasks/{taskId}")
+    @DeleteMapping("{userStoryId}/tasks/{taskId}")
     public ResponseEntity<Void> deleteTask(
         @PathVariable("userStoryId") Long userStoryId,
         @PathVariable("taskId") Long taskId
