@@ -2,12 +2,15 @@ package com.example.agile.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,11 +29,20 @@ public class SprintBacklog {
     private LocalDate startDate;
     private LocalDate endDate;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private SprintStatus status = SprintStatus.PLANNED;
+
     @ManyToOne(optional = false)
     @JoinColumn(name = "project_id", nullable = false)
     private Project project;
 
-    @OneToMany(mappedBy = "sprintBacklog")
+    @ManyToMany
+    @JoinTable(
+        name = "sprint_backlog_user_story",
+        joinColumns = @JoinColumn(name = "sprint_backlog_id"),
+        inverseJoinColumns = @JoinColumn(name = "user_story_id")
+    )
     private List<UserStory> userStories = new ArrayList<>();
 
     //constructors
@@ -61,6 +73,10 @@ public class SprintBacklog {
         return endDate;
     }
 
+    public SprintStatus getStatus() {
+        return status;
+    }
+
     public List<UserStory> getUserStories() {
         return userStories;
     }
@@ -86,17 +102,21 @@ public class SprintBacklog {
         this.endDate = endDate;
     }
 
+    public void setStatus(SprintStatus status) {
+        this.status = status;
+    }
+
     public void setProject(Project project) {
         this.project = project;
     }
 
     public void addUserStory(UserStory story) {
         userStories.add(story);
-        story.setSprintBacklog(this);
+        story.getSprintBacklogs().add(this);
     }
 
     public void removeUserStory(UserStory story) {
         userStories.remove(story);
-        story.setSprintBacklog(null);
+        story.getSprintBacklogs().remove(this);
     }
 }
