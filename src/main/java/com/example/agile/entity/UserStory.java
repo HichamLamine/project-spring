@@ -35,11 +35,7 @@ public class UserStory {
     private Status status = Status.TO_DO;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "product_backlog_id", nullable = false)
-    private ProductBacklog productBacklog;
-
-    @ManyToOne
-    @JoinColumn(name = "epic_id")
+    @JoinColumn(name = "epic_id", nullable = false)
     private Epic epic;
 
     @ManyToMany(mappedBy = "userStories")
@@ -51,9 +47,9 @@ public class UserStory {
     //constructors
     protected UserStory() {}
 
-    public UserStory(String title, ProductBacklog productBacklog) {
+    public UserStory(String title, Epic epic) {
         this.title = title;
-        this.productBacklog = productBacklog;
+        this.epic = epic;
     }
 
     //getters
@@ -90,7 +86,7 @@ public class UserStory {
     }
 
     public ProductBacklog getProductBacklog() {
-        return productBacklog;
+        return epic.getProductBacklog();
     }
 
     public Epic getEpic() {
@@ -124,10 +120,6 @@ public class UserStory {
 
     public void setStatus(Status status) {
         this.status = status;
-    }
-
-    public void setProductBacklog(ProductBacklog productBacklog) {
-        this.productBacklog = productBacklog;
     }
 
     public void setEpic(Epic epic) {

@@ -21,10 +21,8 @@ public class TaskServiceTest {
     void createsTaskWhenStoryExists() {
         // we fake/clone the repos behaviour ;
         TaskService service = new TaskService(userStories, tasks, projectMembers);
-        UserStory story = new UserStory(
-            "Login ",
-            new ProductBacklog("backlog #1")
-        );
+        ProductBacklog backlog = new ProductBacklog("backlog #1");
+        UserStory story = new UserStory("Login ", backlog.getDefaultEpic());
         when(userStories.findById(5L)).thenReturn(Optional.of(story));
         when(tasks.save(any(Task.class))).thenAnswer(thisFunc ->
             thisFunc.getArgument(0)

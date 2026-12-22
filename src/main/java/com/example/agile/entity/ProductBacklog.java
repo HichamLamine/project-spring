@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import java.util.ArrayList;
 import java.util.List;
+import jakarta.persistence.CascadeType;
 
 @Entity
 public class ProductBacklog {
@@ -20,10 +21,7 @@ public class ProductBacklog {
     @Column(nullable = false)
     private String name;
 
-    @OneToMany(mappedBy = "productBacklog")
-    private List<UserStory> userStories = new ArrayList<>();
-
-    @OneToMany(mappedBy = "productBacklog")
+    @OneToMany(mappedBy = "productBacklog",cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Epic> epics = new ArrayList<>();
 
     //constructors
@@ -31,6 +29,9 @@ public class ProductBacklog {
 
     public ProductBacklog(String name) {
         this.name = name;
+        Epic defaultEpic = new Epic("General", "Stories without a specific epic", this);
+        defaultEpic.setDefault(true);
+        epics.add(defaultEpic);
     }
 
     //getters
@@ -43,26 +44,29 @@ public class ProductBacklog {
     }
 
     public List<UserStory> getUserStories() {
-        return userStories;
-    }
+            List<UserStory> all = new ArrayList<>();
+            for (Epic epic : epics) {
+                all.addAll(epic.getUserStories());
+            }
+            return all;
+        }
 
     public List<Epic> getEpics() {
         return epics;
     }
 
+    public Epic getDefaultEpic() {
+            for (Epic epic : epics) {
+                if (epic.isDefault()) {
+                    return epic;
+                }
+            }
+            throw new IllegalStateException("This backlog has no default epic");
+        }
+
     //setters
     public void setName(String name) {
             this.name = name;
-    }
-
-    public void addUserStory(UserStory story) {
-        userStories.add(story);
-        story.setProductBacklog(this);
-    }
-
-    public void removeUserStory(UserStory story) {
-        userStories.remove(story);
-        story.setProductBacklog(null);
     }
 
     public void addEpic(Epic epic) {
@@ -71,11 +75,14 @@ public class ProductBacklog {
     }
 
     public void removeEpic(Epic epic) {
-        for (UserStory story : epic.getUserStories()) {
-            story.setEpic(null);
+            if (epic.isDefault()) {
+                throw new IllegalStateException("The default epic cannot be removed");
+            }
+            Epic defaultEpic = getDefaultEpic();
+            for (UserStory story : new ArrayList<>(epic.getUserStories())) {
+                defaultEpic.addUserStory(story);
+            }
+            epics.remove(epic);
+            epic.setProductBacklog(null);
         }
-        epic.getUserStories().clear();
-        epics.remove(epic);
-        epic.setProductBacklog(null);
-    }
 }

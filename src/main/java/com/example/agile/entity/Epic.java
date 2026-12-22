@@ -20,10 +20,10 @@ public class Epic {
     private Long id;
 
     @Column(nullable = false)
-    String title;
+    private String title;
 
     @Column(nullable = false)
-    String description;
+    private String description;
 
     @Column(nullable = false)
     private boolean isDefault = false;
