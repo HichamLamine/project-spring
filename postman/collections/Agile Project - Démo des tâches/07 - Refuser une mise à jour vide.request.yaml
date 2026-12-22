@@ -1,0 +1,28 @@
+$kind: http-request
+description: Un corps vide de champs modifiables doit être refusé.
+url: "{{baseUrl}}/api/user-stories/{{storyId}}/tasks/{{demoTaskId}}"
+method: PUT
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: "{}"
+scripts:
+  - type: beforeRequest
+    code: |-
+      const taskId = pm.collectionVariables.get("demoTaskId");
+      if (!/^[1-9][0-9]*$/.test(taskId || "")) {
+          console.warn("Lance d'abord la requête de création de la tâche de démo.");
+          pm.execution.skipRequest();
+      } else {
+          pm.variables.set("demoTaskId", taskId);
+      }
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 400", function () {
+          pm.response.to.have.status(400);
+      });
+    language: text/javascript
+order: 7000

@@ -1,0 +1,35 @@
+$kind: http-request
+description: Crée une tâche sans affectation, au statut TO_DO. Récupère son ID pour la suite.
+url: "{{baseUrl}}/api/user-stories/{{storyId}}/tasks"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "Démo - préparer la connexion"
+    }
+scripts:
+  - type: beforeRequest
+    code: pm.collectionVariables.unset("demoTaskId");
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 201", function () {
+          pm.response.to.have.status(201);
+      });
+
+      if (pm.response.code === 201) {
+          pm.test("La réponse contient la nouvelle tâche et son ID", function () {
+              const result = pm.response.json();
+              pm.expect(Number.isSafeInteger(result.id) && result.id > 0).to.eql(true);
+              pm.expect(result.title).to.eql("Démo - préparer la connexion");
+              pm.expect(result.status).to.eql("TO_DO");
+              pm.expect(result.assigneeUserId).to.eql(null);
+              pm.collectionVariables.set("demoTaskId", String(result.id));
+          });
+      }
+    language: text/javascript
+order: 1000

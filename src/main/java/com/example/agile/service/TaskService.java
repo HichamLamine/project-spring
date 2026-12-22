@@ -2,6 +2,7 @@ package com.example.agile.service;
 
 import com.example.agile.entity.ProjectMember;
 import com.example.agile.entity.Role;
+import com.example.agile.entity.Status;
 import com.example.agile.entity.Task;
 import com.example.agile.entity.UserStory;
 import com.example.agile.repository.ProjectMemberRepository;
@@ -79,9 +80,29 @@ public class TaskService {
         return taskRep.findByUserStory_Id(userStoryId);
     }
 
-    public Task updateTaskTitle(Long userStoryId, Long taskId, String title) {
+    @Transactional
+    public Task updateTask(Long userStoryId, Long taskId, String title, Status status) {
+        if (title == null && status == null) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Provide a title or a status"
+            );
+        }
+
+        if (title != null && title.isBlank()) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Title must not be blank"
+            );
+        }
+
         Task task = getTask(userStoryId, taskId);
-        task.setTitle(title);
+        if (title != null) {
+            task.setTitle(title);
+        }
+        if (status != null) {
+            task.setStatus(status);
+        }
         return taskRep.save(task);
     }
 

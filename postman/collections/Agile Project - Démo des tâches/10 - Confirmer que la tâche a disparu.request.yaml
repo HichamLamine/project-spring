@@ -1,0 +1,28 @@
+$kind: http-request
+description: Vérifie qu'une lecture après suppression renvoie une erreur 404.
+url: "{{baseUrl}}/api/user-stories/{{storyId}}/tasks/{{demoTaskId}}"
+method: GET
+headers:
+  Accept: application/json
+scripts:
+  - type: beforeRequest
+    code: |-
+      const taskId = pm.collectionVariables.get("demoTaskId");
+      if (!/^[1-9][0-9]*$/.test(taskId || "")) {
+          console.warn("Lance d'abord la requête de création de la tâche de démo.");
+          pm.execution.skipRequest();
+      } else {
+          pm.variables.set("demoTaskId", taskId);
+      }
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 404", function () {
+          pm.response.to.have.status(404);
+      });
+
+      if (pm.response.code === 404) {
+          pm.collectionVariables.unset("demoTaskId");
+      }
+    language: text/javascript
+order: 10000

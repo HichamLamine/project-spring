@@ -2,6 +2,8 @@ package com.example.agile.controller;
 
 import com.example.agile.dto.CreateTaskRequestDTO;
 import com.example.agile.dto.TaskResponseDTO;
+import com.example.agile.dto.UpdateTaskRequestDTO;
+import com.example.agile.entity.ProjectMember;
 import com.example.agile.entity.Task;
 import com.example.agile.service.TaskService;
 import jakarta.validation.Valid;
@@ -36,7 +38,7 @@ public class TaskController {
 
         List<TaskResponseDTO> response = new ArrayList<>();
         for (Task task : tasks) {
-            response.add(new TaskResponseDTO(task.getId(), task.getTitle()));
+            response.add(toResponseDTO(task));
         }
 
         return ResponseEntity.ok(response);
@@ -48,11 +50,9 @@ public class TaskController {
         @Valid @RequestBody CreateTaskRequestDTO request
     ) {
         Task task = taskService.createTask(userStoryId, request.getTitle());
-        TaskResponseDTO response = new TaskResponseDTO(
-            task.getId(),
-            task.getTitle()
+        return ResponseEntity.status(HttpStatus.CREATED).body(
+            toResponseDTO(task)
         );
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping("/{userStoryId}/tasks/{taskId}")
@@ -61,30 +61,22 @@ public class TaskController {
         @PathVariable("taskId") Long taskId
     ) {
         Task task = taskService.getTask(userStoryId, taskId);
-        TaskResponseDTO response = new TaskResponseDTO(
-            task.getId(),
-            task.getTitle()
-        );
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(toResponseDTO(task));
     }
 
-    @PutMapping("/{userStoryId}/tasks/{taskId}/title")
+    @PutMapping("/{userStoryId}/tasks/{taskId}")
     public ResponseEntity<TaskResponseDTO> updateTask(
         @PathVariable("userStoryId") Long userStoryId,
         @PathVariable("taskId") Long taskId,
-        @Valid @RequestBody CreateTaskRequestDTO request
+        @RequestBody UpdateTaskRequestDTO request
     ) {
-        Task task = taskService.updateTaskTitle(
+        Task task = taskService.updateTask(
             userStoryId,
             taskId,
-            request.getTitle()
+            request.getTitle(),
+            request.getStatus()
         );
-
-        TaskResponseDTO response = new TaskResponseDTO(
-            task.getId(),
-            task.getTitle()
-        );
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(toResponseDTO(task));
     }
 
     @PutMapping("/{userStoryId}/tasks/{taskId}/assign/{userId}")
@@ -94,11 +86,7 @@ public class TaskController {
         @PathVariable("userId") Long userId
     ) {
         Task task = taskService.assignTask(userStoryId, taskId, userId);
-        TaskResponseDTO response = new TaskResponseDTO(
-            task.getId(),
-            task.getTitle()
-        );
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(toResponseDTO(task));
     }
 
     @DeleteMapping("/{userStoryId}/tasks/{taskId}")
@@ -108,5 +96,17 @@ public class TaskController {
     ) {
         taskService.deleteTask(userStoryId, taskId);
         return ResponseEntity.noContent().build();
+    }
+
+    private TaskResponseDTO toResponseDTO(Task task) {
+        ProjectMember assignee = task.getAssignee();
+        Long assigneeUserId =
+            assignee == null ? null : assignee.getUser().getId();
+        return new TaskResponseDTO(
+            task.getId(),
+            task.getTitle(),
+            assigneeUserId,
+            task.getStatus()
+        );
     }
 }

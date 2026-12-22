@@ -1,0 +1,30 @@
+$kind: http-request
+description: Vérifie que la tâche créée apparaît dans le tableau de la story.
+url: "{{baseUrl}}/api/user-stories/{{storyId}}/tasks"
+method: GET
+headers:
+  Accept: application/json
+scripts:
+  - type: beforeRequest
+    code: |-
+      const taskId = pm.collectionVariables.get("demoTaskId");
+      if (!/^[1-9][0-9]*$/.test(taskId || "")) {
+          console.warn("Lance d'abord la requête de création de la tâche de démo.");
+          pm.execution.skipRequest();
+      } else {
+          pm.variables.set("demoTaskId", taskId);
+      }
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("La tâche de démo figure dans la liste", function () {
+          const taskId = Number(pm.collectionVariables.get("demoTaskId"));
+          const list = pm.response.json();
+          pm.expect(Array.isArray(list) && list.some(task => task.id === taskId)).to.eql(true);
+      });
+    language: text/javascript
+order: 2000

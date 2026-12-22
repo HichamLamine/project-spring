@@ -1,0 +1,39 @@
+$kind: http-request
+description: Envoie seulement status. Vérifie que le titre et l'affectation sont conservés.
+url: "{{baseUrl}}/api/user-stories/{{storyId}}/tasks/{{demoTaskId}}"
+method: PUT
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "IN_PROGRESS"
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      const taskId = pm.collectionVariables.get("demoTaskId");
+      if (!/^[1-9][0-9]*$/.test(taskId || "")) {
+          console.warn("Lance d'abord la requête de création de la tâche de démo.");
+          pm.execution.skipRequest();
+      } else {
+          pm.variables.set("demoTaskId", taskId);
+      }
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Le JSON correspond à la tâche de démo", function () {
+          const result = pm.response.json();
+          pm.expect(result.id).to.eql(Number(pm.collectionVariables.get("demoTaskId")));
+          pm.expect(result.title).to.eql("Démo - finaliser la connexion");
+          pm.expect(result.status).to.eql("IN_PROGRESS");
+          pm.expect(result.assigneeUserId).to.eql(Number(pm.variables.get("developerUserId")));
+      });
+    language: text/javascript
+order: 5000

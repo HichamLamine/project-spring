@@ -1,0 +1,32 @@
+$kind: http-request
+description: Affecte la tâche à l'utilisateur développeur du même projet.
+url: "{{baseUrl}}/api/user-stories/{{storyId}}/tasks/{{demoTaskId}}/assign/{{developerUserId}}"
+method: PUT
+headers:
+  Accept: application/json
+scripts:
+  - type: beforeRequest
+    code: |-
+      const taskId = pm.collectionVariables.get("demoTaskId");
+      if (!/^[1-9][0-9]*$/.test(taskId || "")) {
+          console.warn("Lance d'abord la requête de création de la tâche de démo.");
+          pm.execution.skipRequest();
+      } else {
+          pm.variables.set("demoTaskId", taskId);
+      }
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Le JSON correspond à la tâche de démo", function () {
+          const result = pm.response.json();
+          pm.expect(result.id).to.eql(Number(pm.collectionVariables.get("demoTaskId")));
+          pm.expect(result.title).to.eql("Démo - préparer la connexion");
+          pm.expect(result.status).to.eql("TO_DO");
+          pm.expect(result.assigneeUserId).to.eql(Number(pm.variables.get("developerUserId")));
+      });
+    language: text/javascript
+order: 3000

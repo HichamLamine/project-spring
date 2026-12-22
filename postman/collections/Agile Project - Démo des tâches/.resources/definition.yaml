@@ -1,0 +1,10 @@
+$kind: collection
+description: |-
+  Scénario à exécuter dans l'ordre : créer une tâche, la lister, l'affecter, modifier son titre et son statut, puis la supprimer.
+
+  Prérequis : Spring cible la base MariaDB locale. storyId désigne une story existante et developerUserId un utilisateur membre du même projet avec le rôle DEVELOPER. Les valeurs initiales correspondent aux données locales de démo. La première requête enregistre demoTaskId pour les étapes suivantes.
+variables:
+  baseUrl: http://localhost:8080
+  storyId: "1"
+  developerUserId: "1"
+  demoTaskId: ""

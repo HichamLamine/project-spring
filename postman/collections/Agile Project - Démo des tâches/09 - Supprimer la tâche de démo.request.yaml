@@ -1,0 +1,28 @@
+$kind: http-request
+description: Supprime la tâche créée dans ce scénario.
+url: "{{baseUrl}}/api/user-stories/{{storyId}}/tasks/{{demoTaskId}}"
+method: DELETE
+headers:
+  Accept: application/json
+scripts:
+  - type: beforeRequest
+    code: |-
+      const taskId = pm.collectionVariables.get("demoTaskId");
+      if (!/^[1-9][0-9]*$/.test(taskId || "")) {
+          console.warn("Lance d'abord la requête de création de la tâche de démo.");
+          pm.execution.skipRequest();
+      } else {
+          pm.variables.set("demoTaskId", taskId);
+      }
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 204", function () {
+          pm.response.to.have.status(204);
+      });
+
+      pm.test("La réponse de suppression est vide", function () {
+          pm.expect(pm.response.text()).to.eql("");
+      });
+    language: text/javascript
+order: 9000
