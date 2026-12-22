@@ -9,8 +9,10 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(
@@ -35,6 +37,9 @@ public class ProjectMember {
     @Column(nullable = false)
     private Role role;
 
+    @Column(nullable = false, updatable = false)
+    private LocalDateTime joinedAt;
+
     //constructors
     protected ProjectMember() {}
 
@@ -42,6 +47,13 @@ public class ProjectMember {
         this.user = user;
         this.project = project;
         this.role = role;
+    }
+
+    @PrePersist
+    void onCreate() {
+        if (joinedAt == null) {
+            joinedAt = LocalDateTime.now();
+        }
     }
 
     //getters
@@ -59,6 +71,10 @@ public class ProjectMember {
 
     public Role getRole() {
         return role;
+    }
+
+    public LocalDateTime getJoinedAt() {
+        return joinedAt;
     }
 
     //setters

@@ -25,6 +25,9 @@ public class Epic {
     @Column(nullable = false)
     String description;
 
+    @Column(nullable = false)
+    private boolean isDefault = false;
+
     @ManyToOne(optional = false)
     @JoinColumn(name = "product_backlog_id", nullable = false)
     private ProductBacklog productBacklog;
@@ -54,6 +57,10 @@ public class Epic {
         return description;
     }
 
+    public boolean isDefault() {
+        return isDefault;
+    }
+
     public List<UserStory> getUserStories() {
         return userStories;
     }
@@ -67,8 +74,12 @@ public class Epic {
         this.title = title;
     }
 
-    public void setDescription() {
-        this.setDescription();
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public void setDefault(boolean isDefault) {
+        this.isDefault = isDefault;
     }
 
     public void setProductBacklog(ProductBacklog productBacklog) {

@@ -87,7 +87,21 @@ public class TaskController {
         return ResponseEntity.ok(response);
     }
 
-    @DeleteMapping("{userStoryId}/tasks/{taskId}")
+    @PutMapping("/{userStoryId}/tasks/{taskId}/assign/{userId}")
+    public ResponseEntity<TaskResponseDTO> assignTask(
+        @PathVariable("userStoryId") Long userStoryId,
+        @PathVariable("taskId") Long taskId,
+        @PathVariable("userId") Long userId
+    ) {
+        Task task = taskService.assignTask(userStoryId, taskId, userId);
+        TaskResponseDTO response = new TaskResponseDTO(
+            task.getId(),
+            task.getTitle()
+        );
+        return ResponseEntity.ok(response);
+    }
+
+    @DeleteMapping("/{userStoryId}/tasks/{taskId}")
     public ResponseEntity<Void> deleteTask(
         @PathVariable("userStoryId") Long userStoryId,
         @PathVariable("taskId") Long taskId
